@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+/* Enable class-based dark mode: `dark:` utilities apply when a .dark
+   ancestor is present (toggled on <html> by the ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --font-body: var(--font-sans, "Nunito Sans", sans-serif);
+  --font-display: var(--font-sans, "Inter", sans-serif);
+  --ds-primary: #6c47ff;
+  --ds-primary-hover: #4e2fff;
+  --ds-primary-soft: #eee8ff;
+  --ds-bg: #ffffff;
+  --ds-surface-alt: #f7f8fc;
+  --ds-text-primary: #111827;
+  --ds-text-secondary: #6b7280;
+  --ds-border: #e5e7eb;
+  --ds-success: #22c55e;
+}
+
+html.dark {
+  color-scheme: dark;
+  --ds-bg: #0b1020;
+  --ds-surface-alt: #11182b;
+  --ds-text-primary: #f8fafc;
+  --ds-text-secondary: #cbd5e1;
+  --ds-border: rgba(148, 163, 184, 0.18);
+  --ds-primary-soft: rgba(108, 71, 255, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(108, 71, 255, 0.08),
+      transparent 26%
+    ),
+    radial-gradient(
+      circle at top right,
+      rgba(34, 197, 94, 0.06),
+      transparent 22%
+    ),
+    linear-gradient(180deg, var(--ds-bg) 0%, var(--ds-surface-alt) 100%);
+  color: var(--ds-text-primary);
+  font-family: var(--font-body);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: rgba(108, 71, 255, 0.2);
+}
+
+.display-font {
+  font-family: var(--font-display);
+}
+
+.app-shell {
+  width: min(100%, 1440px);
+  margin-inline: auto;
+  --font-body: var(--font-sans, "Mulish", "Helvetica Neue", Arial, Roboto, sans-serif);
+  --font-display: var(--font-sans, "Mulish", "Helvetica Neue", Arial, Roboto, sans-serif);
+
+@media (min-width: 640px) {
+  .app-shell {
+    padding-inline: 1.5rem;
+  }
+}
+
+  --ds-border: rgba(17, 24, 39, 0.06);
+  .app-shell {
+    padding-inline: 2rem;
+  }
+}
+
+.surface-card {
+  background: var(--ds-bg);
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.06);
+}
+
+.surface-panel {
+  border-radius: 24px;
+  border-radius: 6px;
+  background: var(--ds-surface-alt);
+  box-shadow: 0 12px 30px rgba(17, 24, 39, 0.05);
+}
+
+.surface-hero {
+  border-radius: 28px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(17, 24, 39, 0.08);
+}
+
+.ds-section-eyebrow {
+  font-size: 11px;
+  border-radius: 8px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ds-text-secondary);
+}
+
+.ds-section-title {
+  color: var(--ds-text-primary);
+  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.ds-body-copy {
+  color: var(--ds-text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.ds-pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 0.85rem 1.3rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ds-pill-button:hover {
+  transform: translateY(-1px);
+}
+
+.ds-button-primary {
+  background: var(--ds-primary);
+  color: #fff;
+}
+
+.ds-button-primary:hover {
+  background: var(--ds-primary-hover);
+  box-shadow: 0 10px 24px rgba(108, 71, 255, 0.22);
+}
+
+.ds-button-secondary {
+  border: 1px solid var(--ds-border);
+  background: #fff;
+  color: var(--ds-text-primary);
+}
+
+.ds-button-secondary:hover {
+  border-color: var(--ds-primary);
+  color: var(--ds-primary);
+}
+
+.ds-input {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--ds-border);
+  background: #fff;
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  color: var(--ds-text-primary);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.ds-input::placeholder {
+  color: var(--ds-text-secondary);
+}
+
+.ds-input:focus {
+  border-color: var(--ds-primary);
+  box-shadow: 0 0 0 4px var(--ds-primary-soft);
+}
+
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
+  background: #fff;
+  padding: 0.6rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--ds-text-primary);
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.ds-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--ds-primary);
+  color: var(--ds-primary);
+}
+
+.ds-chip-active {
+  border-color: var(--ds-primary);
+  background: var(--ds-primary-soft);
+  color: var(--ds-primary);
+  font-weight: 700;
+}
+
+.ds-sticky {
+  position: sticky;
+  top: 6rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Dark theme.
+
+   The existing components use hard-coded light utility classes (white card
+   surfaces, slate text). Rather than rewrite every component with `dark:`
+   variants, we override the handful of recurring surface/text utilities at the
+   theme level so the whole UI shifts coherently when `.dark` is active.
+   --------------------------------------------------------------------------- */
+html.dark body {
+  background:
+    radial-gradient(
+      circle at top left,
+      rgba(108, 71, 255, 0.16),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at top right,
+      rgba(34, 197, 94, 0.08),
+      transparent 26%
+    ),
+    linear-gradient(180deg, #0b1020 0%, #050816 100%);
+  color: var(--ds-text-primary);
+}
+
+/* The decorative radial overlay rendered in the root layout. */
+html.dark body > div > .pointer-events-none {
+  background: radial-gradient(
+      circle at top left,
+      rgba(108, 71, 255, 0.1),
+      transparent 30%
+    ),
+    radial-gradient(circle at top right, rgba(34, 197, 94, 0.05), transparent 26%);
+}
+
+/* Frosted white card surfaces -> dark slate panels. */
+html.dark .bg-white {
+  background-color: rgba(15, 23, 42, 0.84) !important;
+}
+
+html.dark .bg-white\/70,
+html.dark .bg-white\/75,
+html.dark .bg-white\/80,
+html.dark .bg-white\/85,
+html.dark .bg-white\/90 {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+}
+
+/* Hairline borders need to read against the dark panels. */
+html.dark .border-black\/10,
+html.dark .border-black\/5,
+html.dark .border-white\/10 {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+/* Text colors. */
+html.dark .text-slate-950,
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-gray-900,
+html.dark .text-gray-800 {
+  color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-gray-700,
+html.dark .text-gray-600 {
+  color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #94a3b8 !important;
+}
+
+/* Dark inputs/selects. */
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
+}
+
+html.dark .ds-button-primary,
+html.dark .bg-slate-950,
+html.dark .bg-black {
+  background-color: var(--ds-primary) !important;
+}
+
+html.dark .hover\:bg-emerald-700:hover {
+  background-color: var(--ds-primary-hover) !important;
+}
+
+/* Light amber/emerald notice panels toned down for dark. */
+html.dark .bg-amber-50 {
+  background-color: rgba(120, 53, 15, 0.35) !important;
+}
+
+html.dark .bg-emerald-50 {
+  background-color: rgba(6, 78, 59, 0.4) !important;
+}
+
+html.dark .bg-emerald-100 {
+  background-color: rgba(6, 78, 59, 0.34) !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: rgba(15, 23, 42, 0.65) !important;
+}
+
+html.dark .bg-slate-200 {
+  background-color: rgba(51, 65, 85, 0.65) !important;
+}
+
+html.dark .shadow-\[0_16px_50px_rgba\(16\,35\,30\,0\.08\)\] {
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35) !important;
+}
+
+html.dark .shadow-\[0_20px_60px_rgba\(16\,35\,30\,0\.08\)\] {
+  box-shadow: 0 20px 60px rgba(2, 6, 23, 0.42) !important;
+}
+
+html.dark .shadow-\[0_30px_100px_rgba\(15\,23\,42\,0\.35\)\] {
+  box-shadow: 0 30px 100px rgba(2, 6, 23, 0.55) !important;
+}

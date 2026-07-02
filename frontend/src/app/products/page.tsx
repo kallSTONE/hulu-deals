@@ -1,0 +1,518 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { FilterBar } from "@/components/FilterBar";
+import { CompareModal } from "@/components/CompareModal";
+import { CategoryChips } from "@/components/CategoryChips";
+import { ProductList } from "@/components/ProductList";
+import { SearchBar } from "@/components/SearchBar";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
+import { SavedSearches } from "@/components/SavedSearches";
+import { TrustBadges } from "@/components/TrustBadges";
+import { useAuth } from "@/hooks/useAuth";
+import { useWishlist } from "@/components/WishlistProvider";
+import {
+  fetchCategories,
+  fetchComparisonProducts,
+  fetchProducts,
+  fetchStores,
+} from "@/services/catalog.service";
+import { addToWishlist, removeFromWishlist } from "@/services/wishlist.service";
+import { fetchVendorStoreSource } from "@/services/vendor.service";
+import { fetchMyProfile } from "@/services/user.service";
+import { designSystem } from "@/styles/design-system";
+import type {
+  Category,
+  CompareProduct,
+  Pagination,
+  Product,
+  ProductSort,
+  Store,
+} from "@/types/catalog";
+
+const PAGE_SIZE = 9;
+
+export default function ProductsPage() {
+  const searchParams = useSearchParams();
+  const { user } = useAuth();
+  const { count, setCount } = useWishlist();
+  const [search, setSearch] = useState(() => searchParams.get("search") ?? "");
+  const [category, setCategory] = useState(() => searchParams.get("category") ?? "");
+  const [storeId, setStoreId] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sort, setSort] = useState<ProductSort>("newest");
+  const [resetKey, setResetKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [pagination, setPagination] = useState<Pagination>({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+  });
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [stores, setStores] = useState<Store[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [compareList, setCompareList] = useState<number[]>([]);
+  const [compareItemsById, setCompareItemsById] = useState<
+    Record<number, Product>
+  >({});
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [compareProducts, setCompareProducts] = useState<CompareProduct[]>([]);
+  const [compareLoading, setCompareLoading] = useState(false);
+  const [compareError, setCompareError] = useState<string | null>(null);
+  const [compareMessage, setCompareMessage] = useState<string | null>(null);
+  const [vendorStoreId, setVendorStoreId] = useState<number | null>(null);
+  const [wishlistLoadingId, setWishlistLoadingId] = useState<number | null>(
+    null,
+  );
+
+  useEffect(() => {
+    document.title = "Products | Aggregator Market";
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadVendorStore(): Promise<void> {
+      if (!user) {
+        setVendorStoreId(null);
+        return;
+      }
+
+      try {
+        const profile = await fetchMyProfile();
+        const role =
+          typeof profile.role === "string" ? profile.role : profile.role?.value;
+
+        if (!active) {
+          return;
+        }
+
+        if (role !== "vendor") {
+          setVendorStoreId(null);
+          return;
+        }
+
+        const source = await fetchVendorStoreSource();
+        if (active) {
+          setVendorStoreId(source.store_id ?? null);
+        }
+      } catch {
+        if (active) {
+          setVendorStoreId(null);
+        }
+      }
+    }
+
+    loadVendorStore();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchCategories()
+      .then((items) => {
+        if (active) {
+          setCategories(items);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCategories([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    fetchStores()
+      .then((items) => {
+        if (active) {
+          setStores(items);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setStores([]);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadProducts(): Promise<void> {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetchProducts({
+          search: search || undefined,
+          category: category || undefined,
+          store_id: storeId ? Number(storeId) : undefined,
+          min_price: minPrice ? Number(minPrice) : undefined,
+          max_price: maxPrice ? Number(maxPrice) : undefined,
+          sort,
+          page,
+          limit: PAGE_SIZE,
+        });
+
+        if (!active) {
+          return;
+        }
+
+        setProducts(response.data);
+        setPagination(response.pagination);
+      } catch (err) {
+        if (!active) {
+          return;
+        }
+
+        setError(
+          err instanceof Error ? err.message : "Failed to load products",
+        );
+        setProducts([]);
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadProducts();
+
+    return () => {
+      active = false;
+    };
+  }, [category, maxPrice, minPrice, page, search, sort, storeId]);
+
+  useEffect(() => {
+    if (!compareModalOpen) {
+      return;
+    }
+
+    let active = true;
+
+    async function loadComparison(): Promise<void> {
+      if (compareList.length < 2) {
+        setCompareProducts([]);
+        setCompareError("Select at least 2 products to compare them.");
+        setCompareLoading(false);
+        return;
+      }
+
+      setCompareLoading(true);
+      setCompareError(null);
+
+      try {
+        const response = await fetchComparisonProducts(compareList);
+
+        if (!active) {
+          return;
+        }
+
+        setCompareProducts(response);
+      } catch (err) {
+        if (!active) {
+          return;
+        }
+
+        setCompareError(
+          err instanceof Error ? err.message : "Failed to load comparison data",
+        );
+        setCompareProducts([]);
+      } finally {
+        if (active) {
+          setCompareLoading(false);
+        }
+      }
+    }
+
+    loadComparison();
+
+    return () => {
+      active = false;
+    };
+  }, [compareList, compareModalOpen]);
+
+  function handleToggleCompare(product: Product): void {
+    setCompareMessage(null);
+
+    if (compareList.includes(product.id)) {
+      setCompareList((current) => current.filter((id) => id !== product.id));
+      setCompareItemsById((current) => {
+        const next = { ...current };
+        delete next[product.id];
+        return next;
+      });
+      return;
+    }
+
+    if (compareList.length >= 4) {
+      setCompareMessage("You can compare up to 4 products.");
+      return;
+    }
+
+    const selectedProducts = compareList
+      .map((id) => compareItemsById[id])
+      .filter(Boolean);
+
+    const currentGroupId = selectedProducts[0]?.product_group_id;
+    if (currentGroupId && product.product_group_id !== currentGroupId) {
+      setCompareMessage(
+        "You can only compare the same product from different stores",
+      );
+      return;
+    }
+
+    if (
+      selectedProducts.some(
+        (item) => item.store?.id && item.store.id === product.store?.id,
+      )
+    ) {
+      setCompareMessage("You cannot compare products from the same store");
+      return;
+    }
+
+    setCompareList((current) => [...current, product.id]);
+    setCompareItemsById((current) => ({
+      ...current,
+      [product.id]: product,
+    }));
+  }
+
+  async function handleToggleWishlist(product: Product): Promise<void> {
+    if (!user) {
+      window.location.href = "/login";
+      return;
+    }
+
+    setWishlistLoadingId(product.id);
+
+    const nextWishlisted = !product.is_wishlisted;
+    setProducts((current) =>
+      current.map((item) =>
+        item.id === product.id
+          ? { ...item, is_wishlisted: nextWishlisted }
+          : item,
+      ),
+    );
+
+    try {
+      if (nextWishlisted) {
+        await addToWishlist(product.id);
+        setCount((prev) => prev + 1);
+      } else {
+        await removeFromWishlist(product.id);
+        setCount((prev) => Math.max(0, prev - 1));
+      }
+    } catch (err) {
+      setProducts((current) =>
+        current.map((item) =>
+          item.id === product.id
+            ? { ...item, is_wishlisted: product.is_wishlisted }
+            : item,
+        ),
+      );
+      setError(
+        err instanceof Error ? err.message : "Failed to update wishlist",
+      );
+    } finally {
+      setWishlistLoadingId(null);
+    }
+  }
+
+  function handleRemoveComparedProduct(id: number): void {
+    setCompareList((current) => current.filter((item) => item !== id));
+    setCompareItemsById((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+  }
+
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(pagination.total / pagination.limit));
+  }, [pagination.limit, pagination.total]);
+
+  return (
+    <section className="space-y-6">
+      <TrustBadges />
+
+      {compareMessage ? (
+        <div className="rounded-[4px] border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+          {compareMessage}
+        </div>
+      ) : null}
+
+      <div className={`${designSystem.layout.split} items-start`}>
+        <aside className="space-y-4 lg:sticky lg:top-24">
+          <SearchBar
+            key={`search-${resetKey}`}
+            initialValue={search}
+            loading={loading}
+            onSearch={(value) => {
+              setPage(1);
+              setSearch(value);
+            }}
+          />
+
+          <div className="space-y-3 rounded-[4px] border border-[color:var(--ds-border)] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
+            <p className={designSystem.typography.eyebrow}>Category chips</p>
+            <CategoryChips
+              categories={categories}
+              value={category}
+              onChange={(next) => {
+                setPage(1);
+                setCategory(next);
+              }}
+            />
+          </div>
+
+          <FilterBar
+            key={`filters-${resetKey}`}
+            categories={categories}
+            stores={stores}
+            initialCategory={category}
+            initialStoreId={storeId}
+            initialMinPrice={minPrice}
+            initialMaxPrice={maxPrice}
+            initialSort={sort}
+            highlightedStoreId={vendorStoreId}
+            onApply={({
+              category: nextCategory,
+              storeId: nextStoreId,
+              minPrice: nextMin,
+              maxPrice: nextMax,
+              sort: nextSort,
+            }) => {
+              setPage(1);
+              setCategory(nextCategory);
+              setStoreId(nextStoreId);
+              setMinPrice(nextMin);
+              setMaxPrice(nextMax);
+              setSort((nextSort as ProductSort) || "newest");
+            }}
+            onReset={() => {
+              setPage(1);
+              setSearch("");
+              setCategory("");
+              setStoreId("");
+              setMinPrice("");
+              setMaxPrice("");
+              setSort("newest");
+              setResetKey((current) => current + 1);
+            }}
+          />
+
+          <SavedSearches
+            isAuthenticated={Boolean(user)}
+            current={{
+              query: search,
+              category,
+              minPrice,
+              maxPrice,
+            }}
+            onApply={(criteria) => {
+              setPage(1);
+              setSearch(criteria.query);
+              setCategory(criteria.category ?? "");
+              setStoreId("");
+              setMinPrice(criteria.minPrice ?? "");
+              setMaxPrice(criteria.maxPrice ?? "");
+              setResetKey((current) => current + 1);
+            }}
+          />
+
+          <RecentlyViewed />
+        </aside>
+
+        <div className="space-y-6">
+          <div className="flex flex-col gap-4 rounded-[4px] border border-[color:var(--ds-border)] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)] sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="ds-section-eyebrow">Comparison</p>
+              <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">
+                {compareList.length} of 4 products selected.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCompareModalOpen(true)}
+              disabled={compareList.length < 2}
+              className="ds-pill-button ds-button-primary disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Compare ({compareList.length}/4)
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2 text-sm text-[color:var(--ds-text-secondary)] sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              Showing {products.length} of {pagination.total} products
+            </p>
+            <p>
+              Page {pagination.page} of {totalPages}
+            </p>
+          </div>
+
+          <ProductList
+            products={products}
+            loading={loading}
+            error={error}
+            compareList={compareList}
+            onToggleCompare={handleToggleCompare}
+            onToggleWishlist={handleToggleWishlist}
+            wishlistLoadingId={wishlistLoadingId}
+          />
+
+          <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[color:var(--ds-border)] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
+            <button
+              type="button"
+              onClick={() => setPage((current) => Math.max(1, current - 1))}
+              disabled={loading || pagination.page <= 1}
+              className="ds-pill-button ds-button-secondary disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Previous
+            </button>
+            <span className="text-sm text-[color:var(--ds-text-secondary)]">
+              Page {pagination.page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((current) => current + 1)}
+              disabled={loading || pagination.page >= totalPages}
+              className="ds-pill-button ds-button-primary disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <CompareModal
+        open={compareModalOpen}
+        onClose={() => setCompareModalOpen(false)}
+        products={compareProducts}
+        loading={compareLoading}
+        error={compareError}
+        compareCount={compareList.length}
+        onRemoveProduct={handleRemoveComparedProduct}
+      />
+    </section>
+  );
+}
