@@ -60,17 +60,17 @@ export default function HeaderBrandLink() {
 
   return (
     <Link
-      className="inline-flex items-center gap-2 border border-red-900"
+      className="inline-flex items-center gap-2"
       href={href}
       title="Hulu Deals - Home"
     >
       <Image
         src="/icon/logo.png"
         alt="Hulu Deals"
-        width={96}
+        width={148}
         height={48}
         priority
-        className="h-12 w-24"
+        className="h-10 w-26"
       />
     </Link>
   );

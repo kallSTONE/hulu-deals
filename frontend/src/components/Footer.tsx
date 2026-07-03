@@ -24,7 +24,7 @@ export default function Footer() {
                 width={96}
                 height={48}
                 priority
-                className="h-12 w-24"
+                className="h-10 w-26"
                 />
             </Link>
             <p className="text-sm text-[color:var(--ds-text-secondary)] leading-relaxed mt-2">

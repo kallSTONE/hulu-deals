@@ -25,7 +25,7 @@ const themeInitScript = `
 `;
 
 export const metadata: Metadata = {
-  title: "Aggregator Market",
+  title: "Hulu Deals - E-commerce Product Aggregator",
   description:
     "E-commerce product aggregation frontend powered by the live backend APIs.",
 };
