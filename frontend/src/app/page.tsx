@@ -201,8 +201,8 @@ function ProductStrip({
   return (
     <section className="space-y-4">
       <div>
-        <p className="ds-section-eyebrow">{subtitle}</p>
-        <h2 className="display-font mt-2 text-3xl font-semibold tracking-tight text-[color:var(--ds-text-primary)]">
+        <p className="ds-section-eyebrow text-lg">{subtitle}</p>
+        <h2 className="display-font mt-2 text-xl font-semibold tracking-tight text-[color:var(--ds-text-primary)]">
           {title}
         </h2>
       </div>
@@ -402,60 +402,8 @@ export default function HomePage() {
   return (
     <section className="space-y-10">
       <CategoryBar categories={categories} loading={categoriesLoading} />
-      <div className={`${designSystem.surface.hero} overflow-hidden p-8 sm:p-10 lg:p-12`}>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-center">
-          <div className="space-y-6">
-            <p className="max-w-2xl text-base leading-7 text-[color:var(--ds-text-secondary)] sm:text-lg">
-              Discover live prices, compare trusted merchants, and track the best offer in a clean Nordic-style interface.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/products" className="ds-pill-button ds-button-primary">
-                Browse products
-              </Link>
-              <Link href="/compare" className="ds-pill-button ds-button-secondary">
-                Compare now
-              </Link>
-              <Link href="/dashboard" className="ds-pill-button ds-button-secondary">
-                Your dashboard
-              </Link>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[4px] bg-[color:var(--ds-surface-alt)] p-4">
-                <p className="text-2xl font-semibold text-[color:var(--ds-text-primary)]">Live</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Merchant pricing and availability</p>
-              </div>
-              <div className="rounded-[4px] bg-[color:var(--ds-surface-alt)] p-4">
-                <p className="text-2xl font-semibold text-[color:var(--ds-text-primary)]">Fast</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Compare in a few clicks</p>
-              </div>
-              <div className="rounded-[4px] bg-[color:var(--ds-surface-alt)] p-4">
-                <p className="text-2xl font-semibold text-[color:var(--ds-text-primary)]">Trusted</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Modern, accessible product UI</p>
-              </div>
-            </div>
-          </div>
 
-          <div className="surface-panel p-6">
-            <p className="ds-section-eyebrow">Today&apos;s highlights</p>
-            <div className="mt-4 space-y-3">
-              <div className="rounded-[4px] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
-                <p className="text-sm font-semibold text-[color:var(--ds-text-primary)]">Trending categories</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Electronics, home essentials, and fashion</p>
-              </div>
-              <div className="rounded-[4px] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
-                <p className="text-sm font-semibold text-[color:var(--ds-text-primary)]">Best comparisons</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Find the lowest merchant price at a glance</p>
-              </div>
-              <div className="rounded-[4px] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)]">
-                <p className="text-sm font-semibold text-[color:var(--ds-text-primary)]">Built for teams</p>
-                <p className="mt-1 text-sm text-[color:var(--ds-text-secondary)]">Vendor, admin, and shopper workflows</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <TrustBadges />
+      {/* <TrustBadges /> */}
 
       <ProductStrip
         title="Trending products"
