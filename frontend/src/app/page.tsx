@@ -206,48 +206,78 @@ function ProductStrip({
           {title}
         </h2>
       </div>
-      {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-56 animate-pulse rounded-[4px] border border-[color:var(--ds-border)] bg-[color:var(--ds-surface-alt)]"
-            />
-          ))}
-        </div>
-      ) : products.length === 0 ? (
-        <p className="text-sm text-[color:var(--ds-text-secondary)]">
-          No products yet. Browse the catalog to start building trends.
-        </p>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {products.map((product) => (
-            <Link
-              key={product.id}
-              href={`/products/${product.id}`}
-              className="rounded-[4px] border border-[color:var(--ds-border)] bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.05)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(17,24,39,0.1)]"
-            >
-              <div className="aspect-square overflow-hidden rounded-[4px] bg-[color:var(--ds-surface-alt)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={
-                    product.image_url ||
-                    "https://images.unsplash.com/photo-1513708927688-89046b44c3f9?auto=format&fit=crop&w=600&q=80"
-                  }
-                  alt={product.name}
-                  className="h-full w-full object-cover"
+
+      {/* Main content with sidebar layout */}
+      <div className="flex gap-5 lg:gap-6">
+        {/* Product grid - main content */}
+        <div className="flex-1 min-w-0">
+          {loading ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="h-40 animate-pulse rounded-[4px] border border-[color:var(--ds-border)] bg-[color:var(--ds-surface-alt)]"
                 />
-              </div>
-              <p className="mt-3 line-clamp-2 text-sm font-semibold text-[color:var(--ds-text-primary)]">
-                {product.name}
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[color:var(--ds-primary)]">
-                {formatPrice(product.price)}
-              </p>
-            </Link>
-          ))}
+              ))}
+            </div>
+          ) : products.length === 0 ? (
+            <p className="text-sm text-[color:var(--ds-text-secondary)]">
+              No products yet. Browse the catalog to start building trends.
+            </p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {products.map((product) => (
+                <Link
+                  key={product.id}
+                  href={`/products/${product.id}`}
+                  className="rounded-[4px] border border-[color:var(--ds-border)] bg-white p-2 shadow-[0_10px_30px_rgba(17,24,39,0.05)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_rgba(17,24,39,0.1)]"
+                >
+                  <div className="aspect-square overflow-hidden rounded-[4px] bg-[color:var(--ds-surface-alt)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={
+                        product.image_url ||
+                        "https://images.unsplash.com/photo-1513708927688-89046b44c3f9?auto=format&fit=crop&w=600&q=80"
+                      }
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-xs font-semibold text-[color:var(--ds-text-primary)]">
+                    {product.name}
+                  </p>
+                  <p className="mt-1 text-xs font-semibold text-[color:var(--ds-primary)]">
+                    {formatPrice(product.price)}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
-      )}
+
+        {/* Advertisement sidebar - hidden on mobile and tablet */}
+        <aside className="hidden lg:block w-64 flex-shrink-0">
+          <div className="sticky top-20 space-y-5">
+            {/* Ad placeholder 1 */}
+            <div className="rounded-[4px] border border-[color:var(--ds-border)] bg-gradient-to-br from-[color:var(--ds-surface-alt)] to-[color:var(--ds-surface)] p-4 text-center">
+              <div className="flex h-64 items-center justify-center">
+                <div className="text-sm font-medium text-[color:var(--ds-text-secondary)]">
+                  Advertisement<br /><span className="text-xs">300x400</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Ad placeholder 2 */}
+            <div className="rounded-[4px] border border-[color:var(--ds-border)] bg-gradient-to-br from-[color:var(--ds-surface-alt)] to-[color:var(--ds-surface)] p-4 text-center">
+              <div className="flex h-64 items-center justify-center">
+                <div className="text-sm font-medium text-[color:var(--ds-text-secondary)]">
+                  Advertisement<br /><span className="text-xs">300x400</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
