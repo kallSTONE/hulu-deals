@@ -7,6 +7,7 @@ import HeaderBrandLink from "./HeaderBrandLink";
 import WishlistLink from "./WishlistLink";
 import ThemeToggle from "./ThemeToggle";
 import NotificationBell from "./NotificationBell";
+import Footer from "./Footer";
 import { SearchBar } from "./SearchBar";
 import { useRouter } from "next/navigation";
 import { designSystem } from "@/styles/design-system";
@@ -51,6 +52,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
       <main className={`${designSystem.layout.shell} flex-1 ${designSystem.layout.content}`}>
         {children}
       </main>
+
+      <Footer />
     </div>
   );
 }

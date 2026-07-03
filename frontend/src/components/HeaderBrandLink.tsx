@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { apiRequest } from "@/services/api";
@@ -59,31 +60,18 @@ export default function HeaderBrandLink() {
 
   return (
     <Link
-      className="inline-flex items-center gap-3"
+      className="inline-flex items-center gap-2 border border-red-900"
       href={href}
-      title="Aggregator Market - Home"
+      title="Hulu Deals - Home"
     >
-      <div className="flex h-11 w-11 items-center justify-center rounded-[4px] bg-[color:var(--ds-primary)] text-white shadow-[0_12px_24px_rgba(108,71,255,0.22)]">
-        <svg
-          className="h-6 w-6"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          aria-hidden="true"
-        >
-          <path d="M5 7h14l-1 10H6L5 7Z" />
-          <path d="M9 7a3 3 0 0 1 6 0" />
-        </svg>
-      </div>
-      <div className="hidden sm:block">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[color:var(--ds-text-secondary)]">
-          Aggregator
-        </div>
-        <div className="display-font text-xl font-semibold text-[color:var(--ds-text-primary)]">
-          Market
-        </div>
-      </div>
+      <Image
+        src="/icon/logo.png"
+        alt="Hulu Deals"
+        width={96}
+        height={48}
+        priority
+        className="h-12 w-24"
+      />
     </Link>
   );
 }

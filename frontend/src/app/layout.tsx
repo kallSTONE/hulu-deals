@@ -39,6 +39,11 @@ export default function RootLayout({
     <html lang="en" className={mulish.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link rel="icon" type="image/x-icon" href="/icon/favicon.ico" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/icon/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/icon/favicon-16x16.png" />
+        <link rel="apple-touch-icon" href="/icon/apple-touch-icon.png" />
+        <link rel="manifest" href="/icon/site.webmanifest" />
       </head>
       <body>
         <div className="relative min-h-screen overflow-hidden">
